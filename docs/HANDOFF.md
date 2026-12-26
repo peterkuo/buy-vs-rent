@@ -67,3 +67,11 @@ node tools/preview.mjs
 - 下一步：
   1. 由常駐窗口「**GH 發布員**」單線執行建倉 `peterkuo/buy-vs-rent`、推送 `main`、啟用 Pages、線上驗收與投遞 `directory-queue`（帶 `Beta` 標籤）。
   2. 後續轉正前補齊全 18 語系 UI 並通過 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T11:45:09.705Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/buy-vs-rent（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/buy-vs-rent/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs buy-vs-rent --sync --queue` 投遞至 `webApps` 待合批收錄。
