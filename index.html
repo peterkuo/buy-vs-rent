@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="Buy vs Rent Calc — calculate your exact housing breakeven crossover year with appreciation, rent inflation, opportunity cost, closing fees, taxes, and renovation.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Buy vs Rent Calc">
+  <meta property="og:description" content="Calculate your exact buy-vs-rent crossover year offline with zero ads and zero sign-up.">
+  <title>Buy vs Rent Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./chart.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-line">
+          <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M3.5 11.5L12 4.5l8.5 7M6 9.8V19h12V9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8.5 16l3.2-2.6 3.5-2.1" fill="none" stroke="#b86b27" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="11.7" cy="13.4" r="1.7" fill="#b86b27"/>
+          </svg>
+          <strong id="appTitle" data-text="appTitle">Buy vs Rent Calc</strong>
+        </div>
+        <div class="meta-line" dir="ltr">
+          <small id="version">v001 · Beta</small>
+          <small class="author-tag">by TaiOne</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="shareBtn" type="button" class="btn-ghost" aria-label="Share link">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8.5 11.5l3-3m-4.2 1.8l-1.4 1.4a2.8 2.8 0 004 4l1.4-1.4m-1-7.2l1.4-1.4a2.8 2.8 0 014 4l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span class="btn-label" data-text="share">Share link</span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="btn-icon" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel-controls" aria-labelledby="inputsHeading">
+        <div class="panel-card">
+          <div class="card-head">
+            <h2 id="inputsHeading" data-text="inputsTitle">Assumptions</h2>
+            <div class="head-tools">
+              <select id="currency" aria-label="Currency" class="select-compact"></select>
+              <button id="reset" type="button" class="btn-quiet" data-text="clear">Reset</button>
+            </div>
+          </div>
+
+          <div class="preset-strip" role="group" data-aria="presets">
+            <button id="presetTaipei" type="button" class="chip" data-text="presetTaipei">Taipei (TWD)</button>
+            <button id="presetUs" type="button" class="chip" data-text="presetUs">US Metro (USD)</button>
+            <button id="presetTokyo" type="button" class="chip" data-text="presetTokyo">Tokyo (JPY)</button>
+          </div>
+
+          <div class="field-list">
+            <div class="field-row">
+              <div class="field-label-line">
+                <label for="horizonInput" data-text="horizonYears">Time horizon</label>
+                <div class="num-wrap"><input id="horizonInput" type="number" min="1" max="40" step="1" inputmode="numeric"><span class="unit" data-text="yrsSuffix">yrs</span></div>
+              </div>
+              <input id="horizonRange" type="range" min="1" max="40" step="1">
+            </div>
+
+            <div class="field-row">
+              <div class="field-label-line">
+                <label for="priceInput" data-text="homePrice">Home price</label>
+                <div class="num-wrap"><span class="unit cur-sym">NT$</span><input id="priceInput" type="number" min="1000" max="1000000000" step="100000" inputmode="decimal"></div>
+              </div>
+              <input id="priceRange" type="range" min="500000" max="80000000" step="100000">
+            </div>
+
+            <div class="field-row">
+              <div class="field-label-line">
+                <label for="downInput" data-text="downPaymentPct">Down payment</label>
+                <div class="num-wrap"><input id="downInput" type="number" min="0" max="100" step="1" inputmode="decimal"><span class="unit">%</span></div>
+              </div>
+              <input id="downRange" type="range" min="0" max="80" step="1">
+            </div>
+
+            <div class="field-row">
+              <div class="field-label-line">
+                <label for="rateInput" data-text="mortgageRatePct">Mortgage rate (APR)</label>
+                <div class="num-wrap"><input id="rateInput" type="number" min="0" max="20" step="0.05" inputmode="decimal"><span class="unit">%</span></div>
+              </div>
+              <input id="rateRange" type="range" min="0" max="12" step="0.05">
+            </div>
+
+            <div class="field-row">
+              <div class="field-label-line">
+                <label for="rentInput" data-text="monthlyRent">Initial monthly rent</label>
+                <div class="num-wrap"><span class="unit cur-sym">NT$</span><input id="rentInput" type="number" min="0" max="50000000" step="1000" inputmode="decimal"></div>
+              </div>
+              <input id="rentRange" type="range" min="0" max="200000" step="1000">
+            </div>
+          </div>
+
+          <details id="advancedBox" class="advanced-box">
+            <summary>
+              <span data-text="advancedToggle">Advanced assumptions</span>
+              <small data-text="advancedSub">Loan term, appreciation, inflation, fees &amp; taxes</small>
+            </summary>
+
+            <div class="adv-group">
+              <h3 data-text="groupLoan">Loan &amp; growth</h3>
+              <div class="adv-grid">
+                <label class="mini-field">
+                  <span data-text="loanTermYears">Loan term</span>
+                  <div class="num-wrap"><input id="loanTermInput" type="number" min="5" max="40" step="1" inputmode="numeric"><span class="unit" data-text="yrsSuffix">yrs</span></div>
+                </label>
+                <label class="mini-field">
+                  <span data-text="graceYears">Interest-only grace period</span>
+                  <div class="num-wrap"><input id="graceInput" type="number" min="0" max="10" step="1" inputmode="numeric"><span class="unit" data-text="yrsSuffix">yrs</span></div>
+                </label>
+                <label class="mini-field">
+                  <span data-text="homeAppreciationPct">Home appreciation / yr</span>
+                  <div class="num-wrap"><input id="apprInput" type="number" min="-5" max="15" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+                </label>
+                <label class="mini-field">
+                  <span data-text="rentInflationPct">Rent &amp; HOA inflation / yr</span>
+                  <div class="num-wrap"><input id="rentInfInput" type="number" min="-3" max="15" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+                </label>
+                <label class="mini-field full-span">
+                  <span data-text="investmentReturnPct">Investment return / yr</span>
+                  <div class="num-wrap"><input id="invInput" type="number" min="-5" max="20" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+                </label>
+              </div>
+            </div>
+
+            <div class="adv-group">
+              <h3 data-text="groupFees">Upfront, exit &amp; holding costs</h3>
+              <div class="adv-grid">
+                <label class="mini-field">
+                  <span data-text="buyClosingPct">Buying closing costs</span>
+                  <div class="num-wrap"><input id="buyCloseInput" type="number" min="0" max="15" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+                </label>
+                <label class="mini-field">
+                  <span data-text="sellClosingPct">Selling costs at exit</span>
+                  <div class="num-wrap"><input id="sellCloseInput" type="number" min="0" max="15" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+                </label>
+                <label class="mini-field full-span">
+                  <span data-text="renovationCost">Renovation / fit-out</span>
+                  <div class="num-wrap"><span class="unit cur-sym">NT$</span><input id="renoInput" type="number" min="0" max="500000000" step="50000" inputmode="decimal"></div>
+                </label>
+                <label class="mini-field">
+                  <span data-text="propertyTaxPct">Property / holding tax / yr</span>
+                  <div class="num-wrap"><input id="propTaxInput" type="number" min="0" max="8" step="0.05" inputmode="decimal"><span class="unit">%</span></div>
+                </label>
+                <label class="mini-field">
+                  <span data-text="maintenancePct">Maintenance &amp; repairs / yr</span>
+                  <div class="num-wrap"><input id="maintInput" type="number" min="0" max="8" step="0.05" inputmode="decimal"><span class="unit">%</span></div>
+                </label>
+                <label class="mini-field">
+                  <span data-text="hoaMonthly">Monthly HOA / condo fee</span>
+                  <div class="num-wrap"><span class="unit cur-sym">NT$</span><input id="hoaInput" type="number" min="0" max="5000000" step="500" inputmode="decimal"></div>
+                </label>
+                <label class="mini-field">
+                  <span data-text="homeInsuranceAnnual">Home insurance / yr</span>
+                  <div class="num-wrap"><span class="unit cur-sym">NT$</span><input id="homeInsInput" type="number" min="0" max="5000000" step="1000" inputmode="decimal"></div>
+                </label>
+              </div>
+            </div>
+
+            <div class="adv-group">
+              <h3 data-text="groupRent">Renting &amp; tax benefit</h3>
+              <div class="adv-grid">
+                <label class="mini-field">
+                  <span data-text="depositMonths">Security deposit (months)</span>
+                  <div class="num-wrap"><input id="depositInput" type="number" min="0" max="12" step="0.5" inputmode="decimal"></div>
+                </label>
+                <label class="mini-field">
+                  <span data-text="renterInsuranceAnnual">Renter insurance / yr</span>
+                  <div class="num-wrap"><span class="unit cur-sym">NT$</span><input id="renterInsInput" type="number" min="0" max="2000000" step="500" inputmode="decimal"></div>
+                </label>
+                <label class="mini-field full-span">
+                  <span data-text="taxSavingsAnnual">Annual tax deduction saved</span>
+                  <div class="num-wrap"><span class="unit cur-sym">NT$</span><input id="taxSaveInput" type="number" min="0" max="10000000" step="5000" inputmode="decimal"></div>
+                  <small class="field-hint" data-text="taxSavingsHint"></small>
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="panel-results" aria-live="polite">
+        <div id="verdictCard" class="verdict-card">
+          <div class="verdict-main">
+            <h1 id="verdictHeadline" class="verdict-title">—</h1>
+            <p id="verdictSub" class="verdict-sub"></p>
+          </div>
+          <div class="verdict-breakeven">
+            <div id="breakevenRent" class="breakeven-line">—</div>
+            <p id="breakevenSub" class="breakeven-sub"></p>
+          </div>
+          <div class="verdict-meta">
+            <span id="cashflowMeta"></span>
+            <span id="upfrontMeta"></span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label" data-text="kpiCrossover">Crossover point</span>
+            <strong id="kpiCrossoverVal" class="kpi-val">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span id="kpiAdvantageLabel" class="kpi-label">Net wealth lead</span>
+            <strong id="kpiAdvantageVal" class="kpi-val">—</strong>
+          </div>
+          <div class="kpi-card is-buy-accent">
+            <span class="kpi-label" data-text="kpiBuyNetCost">Buy total net cost</span>
+            <strong id="kpiBuyCostVal" class="kpi-val">—</strong>
+          </div>
+          <div class="kpi-card is-rent-accent">
+            <span class="kpi-label" data-text="kpiRentNetCost">Rent total net cost</span>
+            <strong id="kpiRentCostVal" class="kpi-val">—</strong>
+          </div>
+        </div>
+
+        <div class="panel-card chart-card">
+          <div class="chart-toolbar">
+            <div class="tab-bar" role="tablist">
+              <button id="tabCost" type="button" role="tab" aria-selected="true" class="tab-btn is-active" data-text="tabCost">Net cost</button>
+              <button id="tabWealth" type="button" role="tab" aria-selected="false" class="tab-btn" data-text="tabWealth">Net wealth</button>
+              <button id="tabBreakdown" type="button" role="tab" aria-selected="false" class="tab-btn" data-text="tabBreakdown">Cost breakdown</button>
+              <button id="tabTable" type="button" role="tab" aria-selected="false" class="tab-btn" data-text="tabTable">Yearly table</button>
+            </div>
+            <div id="chartLegend" class="legend">
+              <span class="legend-item is-buy"><i aria-hidden="true"></i><span data-text="buySeries">Buy</span></span>
+              <span class="legend-item is-rent"><i aria-hidden="true"></i><span data-text="rentSeries">Rent</span></span>
+            </div>
+          </div>
+
+          <div id="chartArea" class="chart-area"></div>
+          <div id="tableArea" class="table-area" hidden>
+            <div class="table-actions">
+              <button id="exportCsvBtn" type="button" class="btn-secondary" data-text="exportCsv">Export CSV</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-text="colYear">Yr</th>
+                    <th data-text="colHome">Home value</th>
+                    <th data-text="colLoan">Loan bal.</th>
+                    <th data-text="colBuyWealth">Buy wealth</th>
+                    <th data-text="colRentWealth">Rent wealth</th>
+                    <th data-text="colBuyCost">Buy cost</th>
+                    <th data-text="colRentCost">Rent cost</th>
+                    <th data-text="colLead">Lead</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <p id="netGainNote" class="chart-footnote" data-text="netGainNote"></p>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="section-heading" data-text="sensTitle">Sensitivity: how fast does crossover shift?</h2>
+          <p class="section-sub" data-text="sensSub"></p>
+          <div id="sensitivityList" class="sens-grid"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-head">
+            <h2 class="section-heading" data-text="scenariosTitle">Saved scenarios &amp; local backup</h2>
+            <div class="head-tools">
+              <button id="exportJsonBtn" type="button" class="btn-quiet" data-text="exportJson">Backup JSON</button>
+              <button id="importJsonBtn" type="button" class="btn-quiet" data-text="importJson">Restore JSON</button>
+              <input id="importJsonInput" type="file" accept="application/json,.json" hidden>
+            </div>
+          </div>
+          <div class="save-bar">
+            <input id="scenarioName" type="text" maxlength="40" placeholder="Name this scenario">
+            <button id="saveScenarioBtn" type="button" class="btn-primary" data-text="saveScenario">Save scenario</button>
+          </div>
+          <div id="scenarioList" class="scenario-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-section">
+      <h3 data-text="helpMethodTitle">How this calculation works</h3>
+      <p data-text="helpMethod1"></p>
+      <p data-text="helpMethod2"></p>
+      <p data-text="helpMethod3"></p>
+    </div>
+    <div class="dialog-section">
+      <h3 data-text="helpPrivacyTitle">Privacy &amp; Beta status</h3>
+      <p data-text="helpPrivacy"></p>
+    </div>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="buy-vs-rent.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=buy-vs-rent&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="undoResetBtn" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
+</body>
+</html>
